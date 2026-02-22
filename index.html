@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M.Tech Course Portfolio</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Crimson+Text:ital@0;1&family=Space+Mono&display=swap');
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Space Mono', monospace;
+      background: linear-gradient(135deg, #0f172a 0%, #1a1a2e 100%);
+      color: #e2e8f0;
+    }
+
+    .hero-text {
+      font-family: 'Crimson Text', serif;
+      letter-spacing: -0.02em;
+    }
+
+    .case-card {
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .case-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      transition: left 0.5s;
+    }
+
+    .case-card:hover::before {
+      left: 100%;
+    }
+
+    .case-card:hover {
+      transform: translateY(-8px);
+      border-color: #06b6d4;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes rotateBuilding {
+      0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+      100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(360deg); }
+    }
+
+    @keyframes sprinkle {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(0);
+      }
+    }
+
+    .fade-in {
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    .fade-in-delay-1 { animation-delay: 0.1s; }
+    .fade-in-delay-2 { animation-delay: 0.2s; }
+    .fade-in-delay-3 { animation-delay: 0.3s; }
+
+    .accent-underline {
+      position: relative;
+      display: inline-block;
+    }
+
+    .accent-underline::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      border-radius: 2px;
+    }
+
+    nav {
+      backdrop-filter: blur(10px);
+      background: rgba(15, 23, 42, 0.7);
+      border-bottom: 1px solid rgba(6, 182, 212, 0.1);
+    }
+
+    nav a {
+      transition: color 0.3s ease;
+      position: relative;
+      cursor: pointer;
+    }
+
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      transition: width 0.3s ease;
+    }
+
+    nav a:hover::after {
+      width: 100%;
+    }
+
+    .building-container {
+      perspective: 1000px;
+      width: 200px;
+      height: 200px;
+      position: relative;
+      margin: 0 auto;
+    }
+
+    .building-cube {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: rotateBuilding 20s infinite linear;
+    }
+
+    .building-face {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 80px;
+      border: 2px solid #06b6d4;
+      opacity: 0.9;
+      font-weight: bold;
+    }
+
+    .face-1 { background: linear-gradient(135deg, #0891b2, #06b6d4); transform: rotateY(0deg) translateZ(100px); }
+    .face-2 { background: linear-gradient(135deg, #0d9488, #06b6d4); transform: rotateY(180deg) translateZ(100px); }
+    .face-3 { background: linear-gradient(135deg, #8b5cf6, #06b6d4); transform: rotateY(90deg) translateZ(100px); }
+    .face-4 { background: linear-gradient(135deg, #ec4899, #06b6d4); transform: rotateY(-90deg) translateZ(100px); }
+    .face-5 { background: linear-gradient(135deg, #f59e0b, #06b6d4); transform: rotateX(90deg) translateZ(100px); }
+    .face-6 { background: linear-gradient(135deg, #06b6d4, #0f766e); transform: rotateX(-90deg) translateZ(100px); }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .sprinkle {
+      position: fixed;
+      pointer-events: none;
+      border-radius: 50%;
+    }
+
+    .back-button {
+      display: inline-block;
+      padding: 8px 16px;
+      background-color: #06b6d4;
+      color: #0f172a;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 20px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    .back-button:hover {
+      background-color: #0891b2;
+      transform: scale(1.05);
+    }
+
+    .case-detail-container {
+      max-width: 4xl;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .case-detail-text {
+      line-height: 1.8;
+      text-align: justify;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full overflow-auto"><!-- Home Page -->
+  <div id="home-page" class="page active w-full h-full bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800"><!-- Navigation -->
+   <nav class="sticky top-0 z-50 w-full">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+     <div class="text-xl font-bold hero-text" style="color: #06b6d4;">
+      M.Tech Portfolio
+     </div>
+     <div class="flex gap-8 text-sm"><a onclick="scrollToSection('profile')" class="hover:text-cyan-400 transition-colors">Profile</a> <a onclick="scrollToSection('cases')" class="hover:text-cyan-400 transition-colors">Cases</a>
+     </div>
+    </div>
+   </nav><!-- Student Profile Section -->
+   <section id="profile" class="py-24 px-6">
+    <div class="max-w-6xl mx-auto">
+     <div class="grid md:grid-cols-2 gap-12 items-center fade-in"><!-- Student Info -->
+      <div>
+       <h1 class="hero-text text-5xl font-bold mb-4" id="student-name" style="color: #06b6d4;">Nikhil V Kalburgi</h1>
+       <div class="space-y-3 mb-8">
+        <p class="text-lg text-slate-300"><span class="text-cyan-400 font-bold">USN:</span> <span id="student-usn">01FE25MSE016</span></p>
+        <p class="text-lg text-slate-300"><span class="text-cyan-400 font-bold">Course:</span> <span id="student-course">Theory of Elasticity (25ESEC701)</span></p>
+        <p class="text-lg text-slate-300"><span class="text-cyan-400 font-bold">Program:</span> <span id="student-semester">M.Tech, Structural Engineering, 2025-2027</span></p>
+       </div><!-- Objective -->
+       <div class="mb-8 p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+        <h3 class="text-cyan-400 font-bold mb-3">Academic Objective</h3>
+        <p class="text-sm text-slate-300 leading-relaxed" id="student-objective">The primary objective of my academic work is to apply the principles of Theory of Elasticity to analyze real-world structural and geotechnical engineering problems.</p>
+       </div><!-- Profile -->
+       <div class="p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+        <h3 class="text-cyan-400 font-bold mb-3">Profile</h3>
+        <p class="text-sm text-slate-300 leading-relaxed" id="student-profile">I am an M.Tech student in Structural Engineering with a strong interest in stress analysis and elasticity-based structural behavior.</p>
+       </div>
+      </div><!-- Scope Section -->
+      <div class="p-6 bg-slate-800/50 rounded-lg border-2 border-cyan-400/30 fade-in fade-in-delay-1">
+       <h2 class="text-2xl font-bold mb-4 hero-text" style="color: #06b6d4;">Portfolio Scope</h2>
+       <p class="text-slate-300 leading-relaxed mb-6" id="portfolio-scope">This portfolio presents analytical case studies developed as part of the course Theory of Elasticity (25ESEC701). It focuses on applying elasticity theory to foundation and structural systems.</p>
+       <div class="mt-8 p-4 bg-slate-900/50 rounded-lg border border-slate-600">
+        <h3 class="text-cyan-400 font-bold mb-3">Case Studies Included:</h3>
+        <ul class="space-y-2 text-sm text-slate-300">
+         <li>✓ Stress Field Under Eccentric Footing Load</li>
+         <li>✓ Stress Analysis Around Web Openings in Curved Steel Girders</li>
+         <li>✓ Comparative Analysis and Design Implications</li>
+        </ul>
+       </div>
+      </div>
+     </div><!-- Rotating Building -->
+     <div class="mt-24 flex flex-col items-center fade-in fade-in-delay-2">
+      <h3 class="text-2xl font-bold mb-8 hero-text" style="color: #06b6d4;">Analytical Framework Visualization</h3>
+      <div class="building-container">
+       <div class="building-cube">
+        <div class="building-face face-1">
+         🏢
+        </div>
+        <div class="building-face face-2">
+         🏗️
+        </div>
+        <div class="building-face face-3">
+         🏛️
+        </div>
+        <div class="building-face face-4">
+         🏭
+        </div>
+        <div class="building-face face-5">
+         ⭐
+        </div>
+        <div class="building-face face-6">
+         💎
+        </div>
+       </div>
+      </div>
+      <p class="text-slate-400 text-center mt-8 text-sm">Scroll down to explore detailed case studies →</p>
+     </div>
+    </div>
+   </section><!-- Cases Section -->
+   <section id="cases" class="py-24 px-6 bg-slate-900/50">
+    <div class="max-w-6xl mx-auto">
+     <h2 class="hero-text text-5xl font-bold mb-16 text-center fade-in">Case <span class="accent-underline" style="border-bottom-color: #06b6d4;">Studies</span></h2>
+     <div class="grid md:grid-cols-3 gap-8"><!-- Case 1 -->
+      <div class="case-card fade-in fade-in-delay-1 p-6 rounded-xl border border-slate-700 hover:border-cyan-400 bg-slate-800/50 backdrop-blur">
+       <div class="w-full h-40 rounded-lg mb-6 flex items-center justify-center" style="background: linear-gradient(135deg, #06b6d4, #0d9488); font-size: 80px;">
+        🏗️
+       </div>
+       <h3 class="text-xl font-bold mb-3" id="case1-title">Stress Field Under Eccentric Footing Load</h3>
+       <p class="text-slate-400 text-sm leading-relaxed mb-4" id="case1-intro">Analyzing stress distribution in soil beneath eccentrically loaded foundations and its impact on foundation performance.</p><button onclick="openCase(1)" class="w-full py-2 px-4 bg-cyan-400/20 hover:bg-cyan-400/40 text-cyan-400 rounded transition-all font-bold"> Read Case Details → </button>
+      </div><!-- Case 2 -->
+      <div class="case-card fade-in fade-in-delay-2 p-6 rounded-xl border border-slate-700 hover:border-cyan-400 bg-slate-800/50 backdrop-blur">
+       <div class="w-full h-40 rounded-lg mb-6 flex items-center justify-center" style="background: linear-gradient(135deg, #8b5cf6, #06b6d4); font-size: 80px;">
+        🏢
+       </div>
+       <h3 class="text-xl font-bold mb-3" id="case2-title">Stress Analysis Around Web Openings in Curved Steel Girders</h3>
+       <p class="text-slate-400 text-sm leading-relaxed mb-4" id="case2-intro">Evaluating stress concentrations around openings in curved steel plate girders under bending.</p><button onclick="openCase(2)" class="w-full py-2 px-4 bg-cyan-400/20 hover:bg-cyan-400/40 text-cyan-400 rounded transition-all font-bold"> Read Case Details → </button>
+      </div><!-- Case 3 -->
+      <div class="case-card fade-in fade-in-delay-3 p-6 rounded-xl border border-slate-700 hover:border-cyan-400 bg-slate-800/50 backdrop-blur">
+       <div class="w-full h-40 rounded-lg mb-6 flex items-center justify-center" style="background: linear-gradient(135deg, #ec4899, #06b6d4); font-size: 80px;">
+        💎
+       </div>
+       <h3 class="text-xl font-bold mb-3" id="case3-title">Comparative Analysis and Design Implications</h3>
+       <p class="text-slate-400 text-sm leading-relaxed mb-4" id="case3-intro">Comparing stress behavior across different structural systems and deriving practical design insights.</p><button onclick="openCase(3)" class="w-full py-2 px-4 bg-cyan-400/20 hover:bg-cyan-400/40 text-cyan-400 rounded transition-all font-bold"> Read Case Details → </button>
+      </div>
+     </div>
+    </div>
+   </section><!-- Footer -->
+   <footer class="py-8 px-6 border-t border-slate-700 text-center text-slate-500 text-sm">
+    <p>© 2025 M.Tech Course Portfolio. Theory of Elasticity.</p>
+   </footer>
+  </div><!-- Case Detail Pages -->
+  <div id="case-1-page" class="page w-full h-full bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800">
+   <nav class="sticky top-0 z-50 w-full">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center">
+     <div class="text-xl font-bold hero-text" style="color: #06b6d4;">
+      Case 1: Eccentric Footing Load Analysis
+     </div>
+    </div>
+   </nav>
+   <div class="case-detail-container py-12"><button onclick="closeCase()" class="back-button">← Back to Portfolio</button>
+    <h1 class="hero-text text-4xl font-bold mb-8" id="case1-detail-title" style="color: #06b6d4;">Case 1: Stress Field Under Eccentric Footing Load</h1>
+    <div class="space-y-6 case-detail-text" id="case1-content">
+     <div class="p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+      <h2 class="text-cyan-400 font-bold mb-2">Introduction and Engineering Background</h2>
+      <p class="text-slate-300 text-sm leading-relaxed">Shallow foundations in engineering practice are rarely subjected to perfectly centric loading. Eccentric loading commonly arises due to architectural constraints, edge column placement near property boundaries, lateral forces from wind or earthquakes, retaining wall action, and moment transfer from the superstructure. When the resultant load does not pass through the centroid of the footing, the stress distribution in the underlying soil becomes highly non-uniform.</p>
+     </div>
+     <div class="p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+      <h2 class="text-cyan-400 font-bold mb-2">Stress Concentration and Soil Response</h2>
+      <p class="text-slate-300 text-sm leading-relaxed">The primary concern under eccentric loading is that soil, unlike structural materials, cannot sustain tensile stresses. As eccentricity increases, compressive stresses shift toward one side of the footing, while the opposite side experiences a reduction in contact pressure and may even undergo partial uplift. This behavior significantly affects both the serviceability and ultimate performance of foundations.</p>
+     </div>
+     <div class="p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+      <h2 class="text-cyan-400 font-bold mb-2">Analysis Methodology</h2>
+      <p class="text-slate-300 text-sm leading-relaxed">The soil was modeled as a semi-infinite, homogeneous, isotropic, and linearly elastic medium. A rigid strip footing was considered, and plane strain conditions were assumed. The analysis focused on evaluating how eccentric loading modifies the vertical, horizontal, and shear stress components within the soil mass beneath the footing using Boussinesq's classical point load solution.</p>
+     </div>
+     <div class="p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+      <h2 class="text-cyan-400 font-bold mb-2">Key Findings</h2>
+      <ul class="text-slate-300 text-sm leading-relaxed space-y-2">
+       <li>• Maximum vertical stress amplification: ~2.3 times average applied pressure</li>
+       <li>• Principal stress rotation: up to 30 degrees near loaded edge</li>
+       <li>• Foundation rotation: approximately 0.28 degrees</li>
+       <li>• Bearing capacity reduction: ~40% compared to centric loading</li>
+       <li>• Stress contours become distinctly asymmetric under eccentricity</li>
+      </ul>
+     </div>
+     <div class="p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+      <h2 class="text-cyan-400 font-bold mb-2">Design Implications</h2>
+      <p class="text-slate-300 text-sm leading-relaxed">The non-uniform stress distribution translates directly into uneven settlement of the footing. The side subjected to higher stress experiences greater compression, while the opposite side settles less, resulting in measurable foundation rotation. The bearing capacity reduction emphasizes that eccentricity compromises both serviceability and ultimate limit state safety.</p>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div id="case-2-page" class="page w-full h-full bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800">
+   <nav class="sticky top-0 z-50 w-full">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center">
+     <div class="text-xl font-bold hero-text" style="color: #06b6d4;">
+      Case 2: Curved Steel Girder Analysis
+     </div>
+    </div>
+   </nav>
+   <div class="case-detail-container py-12"><button onclick="closeCase()" class="back-button">← Back to Portfolio</button>
+    <h1 class="hero-text text-4xl font-bold mb-8" id="case2-detail-title" style="color: #06b6d4;">Case 2: Stress Analysis Around Web Openings in Curved Steel Girders</h1>
+    <div class="space-y-6 case-detail-text" id="case2-content">
+     <div class="p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+      <h2 class="text-cyan-400 font-bold mb-2">Background and Significance</h2>
+      <p class="text-slate-300 text-sm leading-relaxed">Curved steel plate girders are widely used in modern bridge and infrastructure projects due to their ability to accommodate complex alignments and aesthetic requirements. In practice, web openings are often introduced to allow for service ducts, inspection access, or reduction in self-weight. However, the presence of openings disrupts the natural flow of stresses in the girder web, leading to localized stress concentrations.</p>
+     </div>
+     <div class="p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+      <h2 class="text-cyan-400 font-bold mb-2">Complexity in Curved Girders</h2>
+      <p class="text-slate-300 text-sm leading-relaxed">The structural behavior of girders with web openings is governed by the size and shape of the opening and the stress state of the surrounding web. In curved girders, this becomes more complex due to combined effects of bending-induced stresses and curvature-related stress redistribution. Curved girders experience additional stress components due to torsion and radial bending, which amplify stress concentrations around openings.</p>
+     </div>
+     <div class="p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+      <h2 class="text-cyan-400 font-bold mb-2">Analysis Approach</h2>
+      <p class="text-slate-300 text-sm leading-relaxed">The curved steel plate girder was modeled with circular and rectangular web openings subjected to bending moment. The material was modeled as homogeneous, isotropic structural steel operating within the elastic range. The analysis used the Airy stress function approach with Kirsch's solution for circular holes, modified to represent bending stress gradients.</p>
+     </div>
+     <div class="p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+      <h2 class="text-cyan-400 font-bold mb-2">Critical Results</h2>
+      <ul class="text-slate-300 text-sm leading-relaxed space-y-2">
+       <li>• Stress concentration factors: 3.4 to 4.3 depending on opening size and curvature</li>
+       <li>• Curved girder stress increase: 8 to 12% compared to straight girders</li>
+       <li>• Maximum tangential stress at top and bottom of openings</li>
+       <li>• Rectangular openings produce higher concentrations than circular ones</li>
+       <li>• Elevated shear stresses at approximately 45-degree orientations</li>
+      </ul>
+     </div>
+     <div class="p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+      <h2 class="text-cyan-400 font-bold mb-2">Implications for Design and Safety</h2>
+      <p class="text-slate-300 text-sm leading-relaxed">High stress concentration zones raise concerns related to both ultimate strength and fatigue life. Tensile stresses concentrated at opening edges increase yielding risk, while elevated shear stresses contribute to diagonal cracking and fatigue damag
